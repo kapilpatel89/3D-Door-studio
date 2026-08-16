@@ -1,6 +1,10 @@
 # 🏛️ 3D Door Studio – Precision CNC Laminate Customizer & Vector CAD Designer
 
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Try_App_on_GitHub_Pages-00d2ff?style=for-the-badge)](https://kapilpatel89.github.io/3D-Door-studio/)
+
 A high-performance, real-time 3D architectural door customization platform and interactive 2D vector CAD studio built with **Three.js**, **Vite**, and **Vanilla CSS Glassmorphism**.
+
+👉 **[Try Live Demo on GitHub Pages](https://kapilpatel89.github.io/3D-Door-studio/)**
 
 ---
 
