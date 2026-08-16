@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: process.env.NODE_ENV === 'production' ? '/3D-Door-studio/' : '/',
+  base: './',
   server: {
     host: '127.0.0.1',
     port: 3000,
