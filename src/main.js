@@ -1,3 +1,4 @@
+import './style.css';
 import { SceneManager } from './core/SceneManager.js';
 import { MaterialManager } from './core/MaterialManager.js';
 import { DoorBuilder } from './core/DoorBuilder.js';
@@ -42,6 +43,12 @@ class DoorStudioApp {
 
     // 4. Build Initial 3D Scene
     this.rebuildAll();
+
+    // Dismiss luxury loading overlay
+    setTimeout(() => {
+      const loader = document.getElementById('loading-screen');
+      if (loader) loader.classList.add('loaded');
+    }, 450);
 
     // Show initial welcome toast
     this.showToast('✨ 3D Door Studio Initialized. Click any panel to customize or click "Draw Custom Door" to create designs!');
@@ -377,6 +384,14 @@ class DoorStudioApp {
 }
 
 // Bootstrap App
-window.addEventListener('DOMContentLoaded', () => {
-  window.doorStudio = new DoorStudioApp();
-});
+function initDoorStudio() {
+  if (!window.doorStudio) {
+    window.doorStudio = new DoorStudioApp();
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initDoorStudio);
+} else {
+  initDoorStudio();
+}

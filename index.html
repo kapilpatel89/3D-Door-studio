@@ -11,9 +11,28 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
     
-    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <!-- Luxury 3D Studio Loading Screen -->
+    <div id="loading-screen">
+      <div class="loading-content">
+        <div class="door-loader-3d">
+          <div class="door-frame-loader">
+            <div class="door-leaf-loader">
+              <div class="door-groove-loader"></div>
+            </div>
+          </div>
+        </div>
+        <div class="loading-title">3D DOOR STUDIO</div>
+        <div class="loading-subtitle">PRECISION CNC & LAMINATE CUSTOMIZER</div>
+        <div class="loading-bar-container">
+          <div class="loading-bar-fill"></div>
+        </div>
+        <div class="loading-status" id="loading-status-text">Initializing WebGL 3D Engine & Shaders...</div>
+      </div>
+    </div>
+
     <div id="app-root">
       <!-- 3D WebGL Viewport Container -->
       <main id="viewport-container"></main>
@@ -31,6 +50,6 @@
       <div id="toast-container"></div>
     </div>
 
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
