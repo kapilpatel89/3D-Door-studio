@@ -122,6 +122,13 @@ export class ViewportOverlay {
           </select>
         </div>
       </div>
+
+      <!-- Mobile Floating Customize Trigger Button -->
+      <button id="btn-mobile-open-sidebar" class="mobile-drawer-pill-trigger" title="Open Customization Drawer">
+        <span class="pill-icon">🎨</span>
+        <span class="pill-text">Customize Door</span>
+        <span class="pill-badge">Laminates & 3D</span>
+      </button>
     `;
 
     this.#attachListeners();
@@ -270,6 +277,18 @@ export class ViewportOverlay {
         const env = e.target.value;
         if (this.callbacks.onEnvironmentChange) {
           this.callbacks.onEnvironmentChange(env);
+        }
+      });
+    }
+
+    // Mobile Drawer Open Button
+    const mobileDrawerBtn = this.container.querySelector('#btn-mobile-open-sidebar');
+    if (mobileDrawerBtn) {
+      mobileDrawerBtn.addEventListener('click', () => {
+        const sidebar = document.getElementById('main-sidebar');
+        if (sidebar) {
+          sidebar.classList.toggle('mobile-open');
+          document.body.classList.toggle('drawer-active', sidebar.classList.contains('mobile-open'));
         }
       });
     }

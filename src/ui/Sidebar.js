@@ -58,7 +58,16 @@ export class Sidebar {
 
   render() {
     this.container.innerHTML = `
-      <aside class="studio-sidebar">
+      <aside class="studio-sidebar" id="main-sidebar">
+        <!-- Mobile Drawer Header & Drag Handle -->
+        <div class="mobile-drawer-header">
+          <div class="drawer-drag-pill"></div>
+          <div class="drawer-title-row">
+            <span class="drawer-title">🎨 Customize Door</span>
+            <button id="btn-close-mobile-drawer" class="btn-drawer-close" title="Close Panel">✕</button>
+          </div>
+        </div>
+
         <!-- Navigation Tabs -->
         <nav class="sidebar-tabs">
           <button class="tab-btn ${this.activeTab === 'laminates' ? 'active' : ''}" data-tab="laminates">
@@ -88,6 +97,16 @@ export class Sidebar {
 
     this.#attachTabListeners();
     this.updateActiveLaminateCard();
+
+    // Mobile close button listener
+    const closeBtn = this.container.querySelector('#btn-close-mobile-drawer');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        const sidebar = document.getElementById('main-sidebar');
+        if (sidebar) sidebar.classList.remove('mobile-open');
+        document.body.classList.remove('drawer-active');
+      });
+    }
   }
 
   #renderActiveTabContent() {

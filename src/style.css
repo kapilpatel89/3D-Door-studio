@@ -2055,4 +2055,345 @@ input:checked + .slider:before {
   stroke-width: 4 !important;
 }
 
+/* ==========================================================================
+   MOBILE-FRIENDLY RESPONSIVE DESIGN SYSTEM
+   ========================================================================== */
+
+/* Desktop defaults for mobile-only elements */
+.mobile-drawer-header {
+  display: none;
+}
+
+.mobile-drawer-pill-trigger {
+  display: none;
+}
+
+/* Tablet & Mobile Screens (<= 1024px) */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 100vw;
+  }
+
+  #app-root {
+    flex-direction: column;
+  }
+
+  #viewport-container {
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* Full-width Top Navigation Bar */
+  .studio-topbar {
+    right: 16px;
+    left: 16px;
+    top: 12px;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .dimension-pill-badge .dim-groove {
+    display: none;
+  }
+
+  /* Mobile Slide-Up Bottom Drawer Sidebar */
+  .studio-sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100vw !important;
+    max-height: 82vh !important;
+    height: 82vh !important;
+    border-left: none !important;
+    border-top: 2px solid var(--border-highlight) !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.85) !important;
+    z-index: 10000 !important;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    background: rgba(15, 19, 28, 0.96) !important;
+    backdrop-filter: blur(24px) !important;
+  }
+
+  .studio-sidebar.mobile-open {
+    transform: translateY(0) !important;
+  }
+
+  /* Mobile Drawer Header with drag pill & close button */
+  .mobile-drawer-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 16px 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .drawer-drag-pill {
+    width: 44px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .drawer-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .drawer-title {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-drawer-close {
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .btn-drawer-close:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Floating Trigger Button for Mobile */
+  .mobile-drawer-pill-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: linear-gradient(135deg, #00d2ff, #38bdf8);
+    color: #06080c;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 22px;
+    border-radius: 999px;
+    box-shadow: 0 8px 30px rgba(0, 210, 255, 0.5), 0 2px 10px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+  }
+
+  .mobile-drawer-pill-trigger:active {
+    transform: translateX(-50%) scale(0.95);
+  }
+
+  .pill-badge {
+    background: #06080c;
+    color: #00d2ff;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+
+  /* Floating 3D Studio Dock on Tablets/Mobiles */
+  .floating-dock {
+    bottom: 70px;
+    left: 12px;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding: 8px 12px;
+    border-radius: var(--radius-lg);
+  }
+
+  .floating-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Responsive 2D CAD Vector Modal */
+  .designer-dialog {
+    width: 98vw;
+    height: 96vh;
+    max-height: 98vh;
+    padding: 12px;
+    overflow: hidden;
+  }
+
+  .designer-body {
+    flex-direction: column-reverse;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .designer-tools-panel {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .tool-btn {
+    min-width: 60px;
+    padding: 8px 10px;
+    font-size: 11px;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tools-divider {
+    width: 1px;
+    height: 36px;
+    margin: 0 4px;
+  }
+
+  .svg-canvas-wrapper {
+    max-height: 50vh;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .designer-dialog-header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cad-inspector-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+
+  /* Responsive Cut-List Modal */
+  .modal-container {
+    width: 96vw;
+    max-height: 92vh;
+    padding: 16px;
+  }
+
+  .cutlist-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .cutlist-table-wrapper {
+    max-height: 48vh;
+    overflow-x: auto;
+  }
+}
+
+/* Smartphone Screens (<= 600px) */
+@media (max-width: 600px) {
+  .studio-topbar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 6px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .studio-brand {
+    gap: 6px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+  }
+
+  .preset-dropdown-container .studio-select {
+    font-size: 11px;
+    padding: 4px 8px;
+    max-width: 140px;
+  }
+
+  .dimension-pill-badge {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .topbar-right {
+    gap: 4px;
+  }
+
+  .btn-topbar {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  #btn-cut-list span, #btn-snapshot span, #btn-open-designer span {
+    margin-right: 0;
+  }
+
+  .floating-dock {
+    bottom: 66px;
+    left: 6px;
+    right: 6px;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .dock-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .sidebar-tabs {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .tab-btn {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .laminate-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .laminate-card {
+    padding: 8px;
+  }
+
+  .swatch-preview {
+    height: 52px;
+  }
+
+  .lam-name {
+    font-size: 11px;
+  }
+}
+
 
