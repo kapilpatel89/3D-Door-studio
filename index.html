@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Door Studio | Precision CNC Groove & Laminate Customizer</title>
+    <meta name="description" content="Interactive 3D Door Customizer webapp with realistic 6mm CNC groove cuts, 4mm depth, true-scale non-distorting laminate texture mapping, hardware accessories, and fabrication cut-list generator." />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app-root">
+      <!-- 3D WebGL Viewport Container -->
+      <main id="viewport-container"></main>
+
+      <!-- Viewport Overlay Mount (Top bar, Floating camera dock, presets) -->
+      <div id="viewport-overlay-mount"></div>
+
+      <!-- Studio Sidebar Mount (Laminates, Grooves, Hardware, Dimensions) -->
+      <div id="sidebar-mount"></div>
+
+      <!-- Modal Mount (Cut-List, Spec Sheet) -->
+      <div id="modal-mount"></div>
+
+      <!-- Toast Notifications Container -->
+      <div id="toast-container"></div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
