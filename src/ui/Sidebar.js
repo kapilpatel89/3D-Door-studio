@@ -183,6 +183,19 @@ export class Sidebar {
             <span class="section-title">Laminate & Veneer Library</span>
           </div>
 
+          <!-- Quick Search Input -->
+          <div class="laminate-search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="search"
+              id="laminate-search-input"
+              class="laminate-search-input"
+              placeholder="Search teak, walnut, marble, matte..."
+              value="${this.searchQuery.replace(/"/g, '&quot;')}"
+              autocomplete="off"
+            />
+          </div>
+
           <!-- Category Filter Pills -->
           <div class="category-pills-row">
             ${LAMINATE_CATEGORIES.map((cat) => `
@@ -280,6 +293,18 @@ export class Sidebar {
     let list = [...this.customLaminates, ...LAMINATE_LIBRARY];
     if (this.selectedCategory !== 'all') {
       list = list.filter((l) => l.category === this.selectedCategory || l.category === 'custom');
+    }
+    const q = (this.searchQuery || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter((l) =>
+        (l.name && l.name.toLowerCase().includes(q)) ||
+        (l.category && l.category.toLowerCase().includes(q)) ||
+        (l.tag && l.tag.toLowerCase().includes(q))
+      );
+    }
+
+    if (list.length === 0) {
+      return `<div class="empty-catalog-state">No finishes match "${this.searchQuery}". Try another keyword or category.</div>`;
     }
 
     let currentLamId = null;
@@ -544,6 +569,19 @@ export class Sidebar {
       });
     });
 
+    // Live Laminate Search
+    const searchInput = this.container.querySelector('#laminate-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        const grid = this.container.querySelector('.laminates-grid');
+        if (grid) {
+          grid.innerHTML = this.#renderLaminateGridItems();
+          this.#attachLaminateCardListeners();
+        }
+      });
+    }
+
     // Launch Custom CAD Groove Designer
     const drawBtn1 = this.container.querySelector('#sidebar-btn-draw-custom');
     if (drawBtn1) {
@@ -664,15 +702,46 @@ export class Sidebar {
 
   #attachCustomUploadListener() {
     const input = this.container.querySelector('#custom-laminate-input');
+    const dropzone = this.container.querySelector('.upload-dropzone');
+
+    const handleFile = (file) => {
+      if (!file || !this.callbacks.onCustomUpload) return;
+      if (!file.type.startsWith('image/')) {
+        if (window.doorStudio) window.doorStudio.showToast('⚠️ Please select a valid PNG, JPG, or WebP image.');
+        return;
+      }
+      this.callbacks.onCustomUpload(file, (customDef) => {
+        this.customLaminates.unshift(customDef);
+        this.render();
+      });
+    };
+
     if (input) {
       input.addEventListener('change', (e) => {
         const file = e.target.files[0];
-        if (file && this.callbacks.onCustomUpload) {
-          this.callbacks.onCustomUpload(file, (customDef) => {
-            this.customLaminates.unshift(customDef);
-            this.render();
-          });
-        }
+        handleFile(file);
+        input.value = ''; // Allow re-uploading the same file
+      });
+    }
+
+    if (dropzone) {
+      ['dragenter', 'dragover'].forEach((evtName) => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evtName) => {
+        dropzone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('drag-over');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        handleFile(file);
       });
     }
   }
@@ -767,12 +836,39 @@ export class Sidebar {
       });
     });
 
+    const hInput = this.container.querySelector('#dim-height-input');
+    const wInput = this.container.querySelector('#dim-width-input');
+    const tInput = this.container.querySelector('#dim-thick-input');
+
+    const updateLiveUnitLabel = (input, formatter) => {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const val = parseFloat(input.value);
+        const ftLabel = input.parentElement?.querySelector('.dim-ft');
+        if (ftLabel && Number.isFinite(val) && val > 0) {
+          ftLabel.textContent = formatter(val);
+        }
+      });
+    };
+
+    updateLiveUnitLabel(hInput, (v) => mmToFeetInches(v));
+    updateLiveUnitLabel(wInput, (v) => mmToFeetInches(v));
+    updateLiveUnitLabel(tInput, (v) => `${(v / 25.4).toFixed(2)}"`);
+
     const applyDimBtn = this.container.querySelector('#apply-dimensions-btn');
     if (applyDimBtn) {
       applyDimBtn.addEventListener('click', () => {
-        const h = parseInt(this.container.querySelector('#dim-height-input').value, 10);
-        const w = parseInt(this.container.querySelector('#dim-width-input').value, 10);
-        const t = parseInt(this.container.querySelector('#dim-thick-input').value, 10);
+        const rawH = parseInt(hInput?.value, 10);
+        const rawW = parseInt(wInput?.value, 10);
+        const rawT = parseInt(tInput?.value, 10);
+
+        const h = Number.isFinite(rawH) ? Math.max(1800, Math.min(2700, rawH)) : 2100;
+        const w = Number.isFinite(rawW) ? Math.max(600, Math.min(1200, rawW)) : 900;
+        const t = Number.isFinite(rawT) ? Math.max(30, Math.min(55, rawT)) : 38;
+
+        if (hInput) hInput.value = h;
+        if (wInput) wInput.value = w;
+        if (tInput) tInput.value = t;
 
         if (this.callbacks.onDimensionChange) {
           this.callbacks.onDimensionChange({ height: h, width: w, thickness: t });

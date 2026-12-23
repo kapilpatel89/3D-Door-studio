@@ -137,6 +137,9 @@ class DoorStudioApp {
       this.doorConfig.frameVisible
     );
 
+    // Keep camera target & floor spotlight ring aligned to current door dimensions
+    this.sceneManager.setDoorDimensions(this.doorConfig.width, this.doorConfig.height);
+
     // 4. Update UI Components with active configuration
     if (this.sidebar) {
       this.sidebar.init(this.doorBuilder, this.doorConfig);
@@ -200,14 +203,19 @@ class DoorStudioApp {
     if (options.grooveDepth !== undefined) this.doorConfig.grooveDepth = options.grooveDepth;
     if (options.grooveColorPreset !== undefined) this.doorConfig.grooveColorPreset = options.grooveColorPreset;
 
-    this.doorBuilder.buildDoor(this.doorConfig);
     this.viewportOverlay.updateDimensionPill(
       this.doorConfig.width,
       this.doorConfig.height,
       this.doorConfig.grooveWidth,
       this.doorConfig.grooveDepth
     );
-    this.updateSchematic();
+
+    // Debounce heavy 3D geometry rebuilds for silky-smooth slider dragging
+    clearTimeout(this._grooveRebuildTimer);
+    this._grooveRebuildTimer = setTimeout(() => {
+      this.doorBuilder.buildDoor(this.doorConfig);
+      this.updateSchematic();
+    }, options.grooveColorPreset !== undefined ? 0 : 40);
   }
 
   handleHardwareChange(options) {
@@ -317,6 +325,23 @@ class DoorStudioApp {
       this.doorConfig.hardwareType = hwType;
       this.doorConfig.hardwareFinish = hwFinish;
       this.doorConfig.frameVisible = data.door.frameVisible;
+      this.doorConfig.customShapes = Array.isArray(data.door.customShapes) ? data.door.customShapes : null;
+
+      if (data.door.presetId === 'custom_drawn' && this.doorConfig.customShapes) {
+        this.doorConfig.preset = {
+          id: 'custom_drawn',
+          name: '✏️ Custom Drawn CAD Door',
+          description: `${this.doorConfig.customShapes.length} custom drawn CNC groove paths`,
+          customShapes: this.doorConfig.customShapes,
+          calculatePanels: () => {
+            const panels = [];
+            if (this.doorBuilder && this.doorBuilder.panelMeshes) {
+              this.doorBuilder.panelMeshes.forEach((mesh) => panels.push(mesh.userData));
+            }
+            return { panels, grooves: [] };
+          }
+        };
+      }
 
       // Rebuild base door
       this.rebuildAll();
@@ -369,17 +394,30 @@ class DoorStudioApp {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
+    // Keep at most 3 toasts visible so rapid interactions don't flood the viewport
+    while (container.children.length >= 3) {
+      container.firstElementChild.remove();
+    }
+
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.textContent = message;
+    toast.title = 'Click to dismiss';
+    toast.style.pointerEvents = 'auto';
+    toast.style.cursor = 'pointer';
     container.appendChild(toast);
 
-    setTimeout(() => {
-      toast.style.transition = 'opacity 0.3s, transform 0.3s';
+    const dismiss = () => {
+      if (toast._dismissing) return;
+      toast._dismissing = true;
+      toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
       toast.style.opacity = '0';
       toast.style.transform = 'translateY(10px)';
-      setTimeout(() => toast.remove(), 300);
-    }, 3200);
+      setTimeout(() => toast.remove(), 260);
+    };
+
+    toast.addEventListener('click', dismiss);
+    setTimeout(dismiss, 3200);
   }
 }
 

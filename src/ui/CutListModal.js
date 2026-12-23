@@ -55,7 +55,7 @@ export class CutListModal {
         <tr>
           <td class="col-num">${idx + 1}</td>
           <td class="col-name"><strong>${p.name}</strong></td>
-          <td class="col-dim"><code>${p.width} × ${Math.round(p.height)} mm</code></td>
+          <td class="col-dim"><code>${Math.round(p.width)} × ${Math.round(p.height)} mm</code></td>
           <td class="col-dim-in">${mmToInches(p.width)}" × ${mmToInches(p.height)}"</td>
           <td class="col-grain">
             <span class="grain-badge ${grainAngle === 90 ? 'horizontal' : 'vertical'}">
@@ -97,7 +97,7 @@ export class CutListModal {
               </div>
 
               <div class="kpi-card">
-                <span class="kpi-label">CNC Grooves (6mm × 4mm)</span>
+                <span class="kpi-label">CNC Grooves (${grooveWidth}mm × ${grooveDepth}mm)</span>
                 <span class="kpi-val">${totalGrooveMeters} Linear M</span>
                 <span class="kpi-sub">${(totalGrooveLengthMm / 304.8).toFixed(1)} Feet Total CNC Run (${grooveColorPreset.name})</span>
               </div>
@@ -162,8 +162,14 @@ export class CutListModal {
     const backdrop = this.container.querySelector('#cut-list-backdrop');
 
     const closeModal = () => {
+      window.removeEventListener('keydown', onEsc);
       this.container.innerHTML = '';
     };
+
+    const onEsc = (e) => {
+      if (e.key === 'Escape') closeModal();
+    };
+    window.addEventListener('keydown', onEsc);
 
     closeBtn.addEventListener('click', closeModal);
     backdrop.addEventListener('click', (e) => {
@@ -186,12 +192,15 @@ export class CutListModal {
   #exportCsv(panels, doorBuilder, doorConfig) {
     let csv = 'Item,Component,Width_mm,Height_mm,Width_in,Height_in,Grain_Direction,Laminate_Finish,Area_sqft\n';
     panels.forEach((p, idx) => {
-      const pConfig = doorBuilder.panelConfigs.get(p.id);
+      const pid = p.panelId || p.id;
+      const pConfig = doorBuilder.panelConfigs.get(pid);
       const laminate = pConfig ? pConfig.laminateDef : doorConfig.defaultLaminate;
-      const grainAngle = pConfig ? pConfig.grainAngle : p.grainAngle;
+      const grainAngle = pConfig ? pConfig.grainAngle : (p.defaultGrainAngle ?? p.grainAngle ?? 0);
       const area = formatArea(p.width, p.height);
+      const safeName = (p.name || 'Panel').replace(/"/g, '""');
+      const safeLam = (laminate ? laminate.name : 'Standard').replace(/"/g, '""');
 
-      csv += `"${idx + 1}","${p.name}","${p.width}","${Math.round(p.height)}","${mmToInches(p.width)}","${mmToInches(p.height)}","${grainAngle === 90 ? 'Horizontal' : 'Vertical'}","${laminate ? laminate.name : 'Standard'}","${area.sqFeet}"\n`;
+      csv += `"${idx + 1}","${safeName}","${Math.round(p.width)}","${Math.round(p.height)}","${mmToInches(p.width)}","${mmToInches(p.height)}","${grainAngle === 90 ? 'Horizontal' : 'Vertical'}","${safeLam}","${area.sqFeet}"\n`;
     });
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

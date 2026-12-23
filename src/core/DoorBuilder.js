@@ -370,7 +370,9 @@ export class DoorBuilder {
             customMetalness: cfg.customMetalness
           }
         );
+        const oldMat = mesh.material;
         mesh.material = newMat;
+        this.#disposeMaterial(oldMat);
       }
     });
 
@@ -476,17 +478,28 @@ export class DoorBuilder {
     this.annotationsGroup.visible = visible;
   }
 
+  #disposeMaterial(mat) {
+    if (!mat) return;
+    const disposeSingle = (m) => {
+      if (!m) return;
+      ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'].forEach((texKey) => {
+        if (m[texKey] && typeof m[texKey].dispose === 'function') {
+          m[texKey].dispose();
+        }
+      });
+      if (typeof m.dispose === 'function') m.dispose();
+    };
+    if (Array.isArray(mat)) mat.forEach(disposeSingle);
+    else disposeSingle(mat);
+  }
+
   #clearGroup(group) {
     while (group.children.length > 0) {
       const obj = group.children[0];
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        if (Array.isArray(obj.material)) {
-          obj.material.forEach((m) => m.dispose());
-        } else {
-          obj.material.dispose();
-        }
-      }
+      obj.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) this.#disposeMaterial(child.material);
+      });
       group.remove(obj);
     }
   }

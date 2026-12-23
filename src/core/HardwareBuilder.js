@@ -17,14 +17,19 @@ export class HardwareBuilder {
     // Clear previous hardware
     while (this.hardwareGroup.children.length > 0) {
       const obj = this.hardwareGroup.children[0];
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) obj.material.dispose();
+      obj.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+          else child.material.dispose();
+        }
+      });
       this.hardwareGroup.remove(obj);
     }
 
     doorLeaf.remove(this.hardwareGroup);
 
-    if (config.hardwareType.id === 'none') return this.hardwareGroup;
+    if (!config.hardwareType || config.hardwareType.id === 'none') return this.hardwareGroup;
 
     const finish = config.hardwareFinish;
     const handleMat = new THREE.MeshStandardMaterial({
@@ -33,9 +38,9 @@ export class HardwareBuilder {
       metalness: finish.metalness
     });
 
-    const wM = mmToMeters(config.doorWidth);
-    const hM = mmToMeters(config.doorHeight);
-    const tM = mmToMeters(config.doorThickness);
+    const wM = mmToMeters(config.width ?? config.doorWidth ?? 900);
+    const hM = mmToMeters(config.height ?? config.doorHeight ?? 2100);
+    const tM = mmToMeters(config.thickness ?? config.doorThickness ?? 38);
     const handleHM = mmToMeters(config.hardwareType.defaultHeight || 1000);
     const handleMarginX = mmToMeters(65); // 65mm from right edge
     const handleX = wM - handleMarginX;

@@ -680,8 +680,19 @@ export class CustomDesignerModal {
     const applyBtn = this.container.querySelector('#btn-apply-designer');
 
     const closeModal = () => {
+      if (this.keyHandler) {
+        window.removeEventListener('keydown', this.keyHandler);
+        this.keyHandler = null;
+      }
+      if (this.windowPointerMove) {
+        window.removeEventListener('pointermove', this.windowPointerMove);
+        this.windowPointerMove = null;
+      }
+      if (this.windowPointerUp) {
+        window.removeEventListener('pointerup', this.windowPointerUp);
+        this.windowPointerUp = null;
+      }
       this.container.innerHTML = '';
-      window.removeEventListener('keydown', this.keyHandler);
     };
 
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
@@ -765,10 +776,16 @@ export class CustomDesignerModal {
     // Attach Inspector Listeners
     this.#attachInspectorListeners();
 
+    // Remove any previously registered listeners before binding new ones
+    if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
+    if (this.windowPointerMove) window.removeEventListener('pointermove', this.windowPointerMove);
+    if (this.windowPointerUp) window.removeEventListener('pointerup', this.windowPointerUp);
+
     // Keyboard Shortcuts
     this.keyHandler = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
 
+      const key = e.key.toLowerCase();
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (this.selectedShapeId) {
           this.shapes = this.shapes.filter((s) => s.id !== this.selectedShapeId);
@@ -777,19 +794,34 @@ export class CustomDesignerModal {
           this.#refreshCanvas();
         }
       } else if (e.key === 'Escape') {
-        this.selectedShapeId = null;
-        this.#refreshCanvas();
-      } else if (e.key === 'd' && (e.ctrlKey || e.metaKey)) {
+        if (this.selectedShapeId) {
+          this.selectedShapeId = null;
+          this.#refreshCanvas();
+        } else {
+          closeModal();
+        }
+      } else if (key === 'd' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         this.#duplicateSelected();
-      } else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        this.#undo();
-      } else if (e.key === 'y' && (e.ctrlKey || e.metaKey)) {
+      } else if (key === 'z' && (e.ctrlKey || e.metaKey) && e.shiftKey) {
         e.preventDefault();
         this.#redo();
-      } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        if (this.selectedShapeId) {
+      } else if (key === 'z' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        this.#undo();
+      } else if (key === 'y' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        this.#redo();
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const toolKeyMap = { v: 'select', l: 'line', p: 'pencil', r: 'rect', c: 'circle', o: 'oval', e: 'eraser' };
+        if (toolKeyMap[key]) {
+          this.activeTool = toolKeyMap[key];
+          toolBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tool') === this.activeTool));
+          if (this.activeTool !== 'select') this.selectedShapeId = null;
+          this.#refreshCanvas();
+          return;
+        }
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && this.selectedShapeId) {
           e.preventDefault();
           const step = e.shiftKey ? 25 : 5;
           const dx = e.key === 'ArrowLeft' ? -step : (e.key === 'ArrowRight' ? step : 0);
@@ -888,7 +920,10 @@ export class CustomDesignerModal {
       }
     });
 
-    svg.addEventListener('pointermove', (e) => {
+    this.windowPointerMove = (e) => {
+      if (!this.transformMode && !this.isDrawing && e.target.closest('#cad-drawing-svg') !== svg) {
+        return;
+      }
       const coords = getSvgCoords(e);
       if (tooltip) {
         tooltip.textContent = `X: ${coords.x} mm | Y: ${coords.y} mm`;
@@ -994,7 +1029,8 @@ export class CustomDesignerModal {
       }
 
       this.#renderPreview(previewGroup);
-    });
+    };
+    window.addEventListener('pointermove', this.windowPointerMove);
 
     const finishAction = () => {
       if (this.transformMode) {
@@ -1077,14 +1113,16 @@ export class CustomDesignerModal {
       this.#refreshCanvas();
     };
 
-    svg.addEventListener('pointerup', finishAction);
-    svg.addEventListener('pointerleave', finishAction);
+    this.windowPointerUp = finishAction;
+    window.addEventListener('pointerup', this.windowPointerUp);
 
     // Apply Button
     if (applyBtn) {
       applyBtn.addEventListener('click', () => {
         if (this.shapes.length === 0) {
-          alert('Please draw at least one groove on the door canvas before applying.');
+          if (window.doorStudio) {
+            window.doorStudio.showToast('⚠️ Please draw at least one groove before generating the 3D door.');
+          }
           return;
         }
 

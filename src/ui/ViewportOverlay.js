@@ -215,6 +215,7 @@ export class ViewportOverlay {
         if (file && this.callbacks.onLoadJson) {
           this.callbacks.onLoadJson(file);
         }
+        loadJsonInput.value = ''; // Allow re-loading the same file
       });
     }
 

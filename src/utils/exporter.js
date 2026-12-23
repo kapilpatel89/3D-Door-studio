@@ -93,7 +93,8 @@ export class Exporter {
         grooveColorId: doorConfig.grooveColorPreset.id,
         hardwareTypeId: doorConfig.hardwareType.id,
         hardwareFinishId: doorConfig.hardwareFinish.id,
-        frameVisible: doorConfig.frameVisible
+        frameVisible: doorConfig.frameVisible,
+        customShapes: doorConfig.customShapes || null
       },
       panels: panelsExport
     };
